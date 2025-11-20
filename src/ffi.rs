@@ -683,8 +683,7 @@ pub unsafe extern "C" fn gsw_entropy_part(sa: f64, t: f64, p: f64) -> f64 {
 
 #[no_mangle]
 pub unsafe extern "C" fn gsw_entropy_part_zerop(sa: f64, pt0: f64) -> f64 {
-    //unimplemented!()
-    f64::NAN
+    crate::gsw_internal_funcs::entropy_part_zerop(sa, pt0)
 }
 
 #[no_mangle]

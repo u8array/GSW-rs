@@ -1207,6 +1207,49 @@ mod test_gibbs_ice {
     }
 }
 
+/// Entropy part at zero sea pressure (internal helper)
+///
+/// Evaluates the salinity & temperature-dependent part of specific entropy
+/// at the sea surface (p = 0 dbar). This is a reduced polynomial compared
+/// to `entropy_part` since all pressure-dependent terms vanish.
+///
+/// Arguments:
+/// * `sa`  – Absolute Salinity (g/kg), must be ≥ 0.
+/// * `pt0` – Potential (in-situ) temperature at reference pressure 0 dbar (deg C, ITS-90).
+///
+/// Returns:
+/// * Entropy contribution (J/(kg·K)) excluding salinity-only terms, evaluated at p = 0.
+///
+/// Reference:
+/// * TEOS-10 Manual; polynomial taken from official GSW-C `gsw_entropy_part_zerop`.
+#[allow(clippy::excessive_precision)]
+pub(crate) fn entropy_part_zerop(sa: f64, pt0: f64) -> f64 {
+    let x2 = GSW_SFAC * sa;
+    let x = libm::sqrt(x2);
+    let y = pt0 * 0.025;
+
+    let g03 = y
+        * (-24_715.571_866_078
+            + y * (2_210.223_612_454_836_3
+                + y * (-592.743_745_734_632
+                    + y * (290.129_562_921_285_47
+                        + y * (-113.906_307_908_503_21 + 21.355_715_254_157_69 * y)))));
+
+    let g08 = x2
+        * (x * (x
+            * (y * (-137.114_501_840_898_2
+                + y * (148.100_308_456_876_18
+                    + y * (-68.559_030_967_915_2 + 12.484_850_478_475_4 * y))))
+            + y * (-86.132_935_195_608_4
+                + y * (-30.068_211_258_562_5 + 3.502_402_647_235_78 * y)))
+            + y * (1_760.062_705_994_408
+                + y * (-675.802_947_790_203
+                    + y * (365.704_179_100_503_6
+                        + y * (-108.301_620_437_655_52 + 12.781_018_250_830_98 * y)))));
+
+    -(g03 + g08) * 0.025
+}
+
 /*
 gsw_SAAR
 gsw_Fdelta
